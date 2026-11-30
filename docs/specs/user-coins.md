@@ -14,7 +14,8 @@ milestones count completed scheduled occurrences so non-daily skills work fairly
 
 ## Success Criteria
 
-- Coin awards are immutable, positive ledger entries with unique event keys.
+- Coin transactions are immutable, non-zero signed ledger entries with unique event
+  keys. Earned rewards remain positive; virtual wager stakes may be debits.
 - Reprocessing a completion or level-up never awards the same event twice.
 - Individual skill streaks award demo-friendly configured milestones based on
   scheduled occurrences. Odd week milestones are one-time; even week

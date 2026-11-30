@@ -3,7 +3,7 @@
 ## Architecture Decisions
 
 - Add a focused `coins` Django app with an immutable ledger model. The current
-  balance is derived from ledger entries, matching the existing derived XP
+  balance is derived from signed ledger entries, matching the existing derived XP
   approach while retaining auditability.
 - Keep reward thresholds and amounts as explicit seeded constants for this PR;
   catalog and administrator reward configuration remain out of scope.

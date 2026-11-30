@@ -11,6 +11,8 @@ from tracking.views import (
     toggle_completion,
     toggle_selection,
 )
+from wagers.views import cancel as cancel_wager
+from wagers.views import create as create_wager
 
 from .health import health_check
 
@@ -29,5 +31,7 @@ urlpatterns = [
         toggle_completion,
         name="toggle-completion",
     ),
+    path("user-skills/<int:user_skill_id>/wagers", create_wager, name="create-wager"),
+    path("wagers/<int:wager_id>/cancel", cancel_wager, name="cancel-wager"),
     path("healthz", health_check, name="health-check"),
 ]
