@@ -3,6 +3,7 @@
 from calendar import monthrange
 from datetime import date, timedelta
 
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.db.models import Prefetch, Q, prefetch_related_objects
 from django.http import HttpRequest, HttpResponse
@@ -35,6 +36,9 @@ from tracking.models import (
 )
 from tracking.progress import current_goal_progress
 from tracking.reminders import reconcile_missed_skills
+from wagers.forms import WagerForm
+from wagers.models import Wager
+from wagers.services import settle_user_wagers
 
 DATE_RANGE_DAYS = 7
 
@@ -173,6 +177,7 @@ def preview(request: HttpRequest) -> HttpResponse:
     """Render the Dashboard landing, selected detail, or Skill library."""
     active_view = "library" if request.GET.get("view") == "library" else "dashboard"
     today = timezone.localdate()
+    settle_user_wagers(request.user, on_date=today)
     week_start = today - timedelta(days=today.weekday())
     active_skills = list(
         UserSkill.objects.filter(user=request.user, is_active=True)
@@ -258,6 +263,30 @@ def preview(request: HttpRequest) -> HttpResponse:
                 selected_card["goal_met"],
             )
         )
+        selected_card["active_wager"] = (
+            Wager.objects.filter(
+                user=request.user,
+                user_skill=selected_user_skill,
+                status=Wager.Status.ACTIVE,
+            )
+            .order_by("-created_at")
+            .first()
+        )
+        selected_card["can_cancel_wager"] = bool(
+            selected_card["active_wager"]
+            and not DailyCompletion.objects.filter(
+                user_skill=selected_user_skill,
+                completed_on__range=(
+                    selected_card["active_wager"].window_start,
+                    selected_card["active_wager"].window_end,
+                ),
+            ).exists()
+        )
+        selected_card["recent_wagers"] = list(
+            Wager.objects.filter(user=request.user, user_skill=selected_user_skill)
+            .exclude(status=Wager.Status.ACTIVE)
+            .order_by("-created_at")[:3]
+        )
     elif active_view == "dashboard":
         completed_today = set(
             DailyCompletion.objects.filter(
@@ -335,6 +364,9 @@ def preview(request: HttpRequest) -> HttpResponse:
         "active_missed_skill_ids": active_missed_skill_ids,
         "active_skill_ids": {item.skill_id for item in active_skills},
         "overall_reward": next_overall_reward(request.user, as_of=today),
+        "wager_form": WagerForm(),
+        "wager_min_stake": settings.WAGER_MIN_STAKE,
+        "wager_max_stake": settings.WAGER_MAX_STAKE,
     }
     return render(
         request,

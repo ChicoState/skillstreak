@@ -3,6 +3,7 @@
 from urllib.parse import urlencode
 from uuid import uuid4
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.http import HttpRequest, HttpResponse
@@ -12,6 +13,8 @@ from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST
 
 from coins.services import award_progression_rewards
+from wagers.models import Wager
+from wagers.services import completion_can_be_undone, settle_user_wagers
 
 from .forms import CustomSkillForm
 from .library import archived_private_skills, available_library_skills, normalize_library_query
@@ -199,6 +202,15 @@ def edit_custom_skill(request: HttpRequest, skill_id: int) -> HttpResponse:
 def delete_custom_skill(request: HttpRequest, skill_id: int) -> HttpResponse:
     """Archive an owned private skill while retaining its history."""
     skill = _private_skill_for_owner(request, skill_id)
+    if Wager.objects.filter(
+        user=request.user,
+        user_skill__skill=skill,
+        status=Wager.Status.ACTIVE,
+    ).exists():
+        messages.error(request, "Settle or cancel the active wager before archiving this skill.")
+        return redirect(
+            f"{reverse('dashboard-preview')}?skill={skill.userskill_set.get(user=request.user).pk}"
+        )
     with transaction.atomic():
         skill.archived_at = timezone.now()
         skill.save(update_fields=["archived_at"])
@@ -229,6 +241,14 @@ def toggle_selection(request: HttpRequest, skill_id: int) -> HttpResponse:
         defaults={"started_on": timezone.localdate(), "is_active": True},
     )
     if not created:
+        if (
+            user_skill.is_active
+            and Wager.objects.filter(
+                user=request.user, user_skill=user_skill, status=Wager.Status.ACTIVE
+            ).exists()
+        ):
+            messages.error(request, "Settle or cancel the active wager before removing this skill.")
+            return redirect_to_preview(request, user_skill.id)
         user_skill.is_active = not user_skill.is_active
         user_skill.save(update_fields=["is_active"])
     if user_skill.is_active:
@@ -254,7 +274,13 @@ def toggle_completion(request: HttpRequest, user_skill_id: int) -> HttpResponse:
                 closed_at__isnull=True,
             ).update(closed_at=timezone.now())
             award_progression_rewards(request.user, user_skill)
+            settle_user_wagers(request.user)
         else:
+            if not completion_can_be_undone(user_skill, completion.completed_on):
+                messages.error(
+                    request, "This check-in secured a settled wager and cannot be undone."
+                )
+                return redirect(f"{reverse('dashboard-preview')}?skill={user_skill.id}")
             completion.delete()
     if request.POST.get("return_view") == "dashboard":
         return redirect("dashboard-preview")

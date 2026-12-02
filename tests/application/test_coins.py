@@ -20,7 +20,7 @@ def user(db):
 
 
 @pytest.mark.django_db
-def test_coin_balance_is_derived_from_positive_ledger_entries(user):
+def test_coin_balance_is_derived_from_ledger_entries(user):
     award_coins(user, 12, reason=CoinReason.LEVEL_UP, event_key="level:1")
     award_coins(user, 8, reason=CoinReason.SKILL_STREAK, event_key="skill:7:week:2")
 

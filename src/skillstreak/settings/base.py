@@ -11,6 +11,7 @@ BASE_DIR = Path(__file__).resolve().parents[3]
 INSTALLED_APPS = [
     "accounts.apps.AccountsConfig",
     "coins.apps.CoinsConfig",
+    "wagers.apps.WagersConfig",
     "skills.apps.SkillsConfig",
     "dashboard.apps.DashboardConfig",
     "profiles.apps.ProfilesConfig",
@@ -54,6 +55,8 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+WAGER_MIN_STAKE = 5
+WAGER_MAX_STAKE = 100
 
 AUTH_USER_MODEL = "accounts.User"
 LOGIN_URL = "account-sign-in"

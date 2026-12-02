@@ -1,0 +1,1 @@
+"""Virtual coin wager domain."""

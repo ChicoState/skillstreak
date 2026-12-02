@@ -1,6 +1,7 @@
 """Transactional coin ledger operations."""
 
-from django.db import transaction
+from django.contrib.auth import get_user_model
+from django.db import IntegrityError, transaction
 from django.db.models import Sum
 
 from skills.progression import progression_for_user
@@ -24,17 +25,56 @@ def award_coins(
     if amount <= 0:
         raise ValueError("Coin awards must be positive.")
 
-    entry, created = CoinLedgerEntry.objects.get_or_create(
-        event_key=event_key,
-        defaults={
-            "user": user,
-            "amount": amount,
-            "reason": reason,
-            "user_skill": user_skill,
-            "milestone_weeks": milestone_weeks,
-        },
-    )
+    locked_user = get_user_model().objects.select_for_update().get(pk=user.pk)
+    try:
+        entry, created = CoinLedgerEntry.objects.get_or_create(
+            event_key=event_key,
+            defaults={
+                "user": locked_user,
+                "amount": amount,
+                "reason": reason,
+                "user_skill": user_skill,
+                "milestone_weeks": milestone_weeks,
+            },
+        )
+    except IntegrityError:
+        entry = CoinLedgerEntry.objects.get(event_key=event_key)
+        created = False
     return entry, created
+
+
+@transaction.atomic
+def spend_coins(
+    user,
+    amount: int,
+    *,
+    reason: CoinReason,
+    event_key: str,
+    user_skill=None,
+) -> tuple[CoinLedgerEntry, bool]:
+    """Record one idempotent debit after serializing balance changes for an account."""
+    if amount <= 0:
+        raise ValueError("Coin spends must be positive.")
+
+    locked_user = get_user_model().objects.select_for_update().get(pk=user.pk)
+    existing = CoinLedgerEntry.objects.filter(event_key=event_key).first()
+    if existing is not None:
+        return existing, False
+    if coin_balance(locked_user) < amount:
+        raise ValueError("You do not have enough coins for that wager.")
+    try:
+        return (
+            CoinLedgerEntry.objects.create(
+                user=locked_user,
+                amount=-amount,
+                reason=reason,
+                event_key=event_key,
+                user_skill=user_skill,
+            ),
+            True,
+        )
+    except IntegrityError:
+        return CoinLedgerEntry.objects.get(event_key=event_key), False
 
 
 def coin_balance(user) -> int:
