@@ -84,14 +84,25 @@ def _scheduled_dates(user_skill: UserSkill, start: date, end: date) -> list[date
     return dates
 
 
-def skill_streak(user_skill: UserSkill, *, as_of: date) -> StreakSummary:
+def skill_streak(
+    user_skill: UserSkill, *, as_of: date, include_freezes: bool = True
+) -> StreakSummary:
     completed = set(
         DailyCompletion.objects.filter(user_skill=user_skill, completed_on__lte=as_of).values_list(
             "completed_on", flat=True
         )
     )
     if not completed:
-        return StreakSummary(0, None)
+        if not include_freezes:
+            return StreakSummary(0, None)
+    if include_freezes:
+        from cosmetics.models import SkillFreezeUse
+
+        completed.update(
+            SkillFreezeUse.objects.filter(
+                user_skill=user_skill, protected_on__lte=as_of
+            ).values_list("protected_on", flat=True)
+        )
 
     schedule = _active_schedule(user_skill, as_of)
     if schedule and schedule.rule_type in {

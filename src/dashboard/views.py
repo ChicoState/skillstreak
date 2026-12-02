@@ -12,6 +12,8 @@ from django.utils import timezone
 
 from coins.services import coin_balance
 from coins.streaks import next_overall_reward, next_skill_reward
+from cosmetics.models import UserCosmeticSelection
+from cosmetics.services import active_theme_for_user
 from skills.forms import SkillForm, TimezoneForm
 from skills.models import Skill as OwnedSkill
 from skills.progression import (
@@ -76,6 +78,9 @@ def progression_context(request: HttpRequest, extra: dict | None = None) -> dict
         "timezone_configured": False,
         "date_labels": [],
         "skill_cards": [],
+        "cosmetic_selection": UserCosmeticSelection.objects.filter(user=user)
+        .select_related("selected_title", "selected_theme")
+        .first(),
     }
     try:
         local_today = local_date_for_user(user)
@@ -197,7 +202,7 @@ def preview(request: HttpRequest) -> HttpResponse:
     )
     if preference and preference.reminders_enabled:
         reconcile_missed_skills(preference)
-    theme = preference.theme if preference else UserPreference.Theme.GREEN
+    theme = active_theme_for_user(request.user)
     active_missed_skill_ids = set()
     if preference and preference.reminders_enabled:
         active_missed_skill_ids = set(
