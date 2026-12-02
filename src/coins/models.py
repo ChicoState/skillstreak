@@ -12,6 +12,7 @@ class CoinReason(models.TextChoices):
     WAGER_STAKE = "WAGER_STAKE", "Wager stake"
     WAGER_WIN = "WAGER_WIN", "Wager win"
     WAGER_REFUND = "WAGER_REFUND", "Wager refund"
+    SHOP_PURCHASE = "SHOP_PURCHASE", "Shop purchase"
 
 
 class CoinLedgerEntry(models.Model):
@@ -37,4 +38,25 @@ class CoinLedgerEntry(models.Model):
         ordering = ["created_at", "pk"]
         constraints = [
             models.CheckConstraint(condition=~models.Q(amount=0), name="coins_amount_nonzero"),
+        ]
+
+
+class CoinSpend(models.Model):
+    """Immutable positive coin debit recorded for an in-app purchase."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="coin_spends"
+    )
+    amount = models.PositiveIntegerField()
+    reason = models.CharField(max_length=24, choices=CoinReason.choices)
+    shop_item = models.ForeignKey(
+        "cosmetics.ShopItem", on_delete=models.PROTECT, related_name="coin_spends"
+    )
+    idempotency_key = models.CharField(max_length=64, unique=True, null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at", "pk"]
+        constraints = [
+            models.CheckConstraint(condition=models.Q(amount__gt=0), name="coin_spend_positive"),
         ]

@@ -12,6 +12,7 @@ INSTALLED_APPS = [
     "accounts.apps.AccountsConfig",
     "coins.apps.CoinsConfig",
     "wagers.apps.WagersConfig",
+    "cosmetics.apps.CosmeticsConfig",
     "skills.apps.SkillsConfig",
     "dashboard.apps.DashboardConfig",
     "profiles.apps.ProfilesConfig",
@@ -42,6 +43,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "cosmetics.context_processors.active_theme",
             ],
         },
     }

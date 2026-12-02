@@ -18,6 +18,7 @@ from .health import health_check
 
 urlpatterns = [
     path("", include("accounts.urls")),
+    path("shop/", include("cosmetics.urls")),
     path("", include("skills.urls")),
     path("profile/", include("profiles.urls")),
     path("", preview, name="dashboard-preview"),
