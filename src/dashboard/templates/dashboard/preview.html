@@ -11,30 +11,7 @@
   <body data-theme="{{ theme }}">
     <main class="preview">
       <section class="dashboard" aria-labelledby="dashboard-title">
-        <aside class="sidebar" aria-label="Primary navigation">
-          <a class="brand" href="#skills" aria-label="SkillStreak dashboard"><span class="brand-mark" aria-hidden="true">S</span><span>SkillStreak</span></a>
-          <nav class="primary-nav">
-            <a class="nav-item{% if active_view == 'dashboard' %} active{% endif %}" href="{% url 'dashboard-preview' %}#skills"{% if active_view == 'dashboard' %} aria-current="page"{% endif %}><span aria-hidden="true">◌</span> Dashboard</a>
-            {% if active_view == "dashboard" %}
-              <div class="dashboard-skill-nav">
-                <div class="dashboard-skill-nav-heading"><span>Your skills</span><a href="{% url 'dashboard-preview' %}?view=library{% if selected_user_skill %}&amp;skill={{ selected_user_skill.id }}{% endif %}">Browse</a></div>
-                {% if active_skills %}
-                  <ul class="dashboard-skill-list" aria-label="Selected skills">
-                    {% for user_skill in active_skills %}
-                      <li><a href="{% url 'dashboard-preview' %}?skill={{ user_skill.id }}#skills"{% if selected_card and selected_card.user_skill.id == user_skill.id %} class="selected" aria-current="page"{% endif %}>{% if user_skill.id in active_missed_skill_ids %}<span class="skill-nav-reminder" role="img" aria-label="Missed scheduled skill" title="Missed scheduled skill">!</span>{% endif %}{{ user_skill.skill.name }}</a></li>
-                    {% endfor %}
-                  </ul>
-                {% else %}
-                  <p class="dashboard-skill-empty">Add a skill to begin.</p>
-                {% endif %}
-              </div>
-            {% endif %}
-            <a class="nav-item{% if active_view == 'library' %} active{% endif %}" href="{% url 'dashboard-preview' %}?view=library{% if selected_user_skill %}&amp;skill={{ selected_user_skill.id }}{% endif %}"{% if active_view == 'library' %} aria-current="page"{% endif %}><span aria-hidden="true">⌕</span> Skill library</a>
-            <a class="nav-item" href="{% url 'cosmetics-shop' %}"><span aria-hidden="true">✦</span> Coin shop</a>
-            <span class="nav-item unavailable"><span aria-hidden="true">◎</span> Social <small>Soon</small></span>
-          </nav>
-          <p class="sidebar-footer">Your progress,<br>one day at a time.</p>
-        </aside>
+        {% include "dashboard/_sidebar.html" %}
         <div class="dashboard-content">
           <header class="dashboard-header">
             <div>
@@ -42,14 +19,8 @@
               <h1 id="dashboard-title">{% if selected_card %}{{ selected_card.user_skill.skill.name }}{% elif active_view == "library" %}Skill library{% else %}Your skills{% endif %}</h1>
               {% if cosmetic_selection.selected_title %}<div class="equipped-title" aria-label="Equipped title"><span class="equipped-title-spark" aria-hidden="true">✦</span><span><small>Equipped title</small><strong>{{ cosmetic_selection.selected_title.display_name }}</strong></span></div>{% endif %}
             </div>
-            <details class="profile-menu">
-              <summary class="profile"><span aria-hidden="true">{{ user.email|slice:":1"|upper }}</span><span>{{ user.email }}</span></summary>
-              <div class="profile-menu-panel">
-                {% url 'dashboard-preview' as dashboard_url %}
-                <a href="{% url 'profile-settings' %}?next={{ dashboard_url|urlencode }}">Profile &amp; settings</a>
-                <form method="post" action="{% url 'account-sign-out' %}">{% csrf_token %}<button class="logout-button" type="submit">Log out</button></form>
-              </div>
-            </details>
+            {% url 'dashboard-preview' as dashboard_url %}
+            {% include "dashboard/_profile_menu.html" with profile_return_url=dashboard_url %}
           </header>
           <section class="overview" aria-labelledby="overview-title">
             <div><p class="eyebrow">Your progression</p><h2 id="overview-title">Level {{ progression.level }}</h2>{% if progression.next_level_xp %}<div class="progress-row"><div class="progress-track" role="progressbar" aria-label="XP progress toward level {{ progression.level|add:'1' }}" aria-valuemin="0" aria-valuemax="{{ progression.next_level_xp }}" aria-valuenow="{{ progression.total_xp }}"><span style="width: {{ progression.xp_progress_percent }}%"></span></div><p class="progress-caption">{{ progression.total_xp }} XP / {{ progression.next_level_xp }} XP</p></div>{% else %}<p class="progress-caption">{{ progression.total_xp }} XP — maximum level</p>{% endif %}</div>

@@ -1,0 +1,7 @@
+<details class="profile-menu">
+  <summary class="profile" aria-label="Profile menu for {{ user.email }}"><span aria-hidden="true">{{ user.email|slice:":1"|upper }}</span><span>{{ user.email }}</span></summary>
+  <div class="profile-menu-panel">
+    <a href="{% url 'profile-settings' %}?next={{ profile_return_url|urlencode }}">Profile &amp; settings</a>
+    <form method="post" action="{% url 'account-sign-out' %}">{% csrf_token %}<button class="logout-button" type="submit">Log out</button></form>
+  </div>
+</details>

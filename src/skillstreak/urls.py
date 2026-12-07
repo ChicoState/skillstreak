@@ -21,6 +21,7 @@ urlpatterns = [
     path("shop/", include("cosmetics.urls")),
     path("", include("skills.urls")),
     path("profile/", include("profiles.urls")),
+    path("social/", include("social.urls")),
     path("", preview, name="dashboard-preview"),
     path("skills/new/", create_custom_skill, name="create-custom-skill"),
     path("skills/<int:skill_id>/edit/", edit_custom_skill, name="edit-custom-skill"),

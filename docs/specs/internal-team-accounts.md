@@ -13,7 +13,8 @@ password to reach the existing sample dashboard.
 
 ## Scope
 
-- Email-only Django user accounts; no username field is collected or exposed.
+- Django user accounts register and sign in with email. Members can separately
+  choose a social username in Profile & settings for use in the Social tab.
 - Self-service registration restricted to normalized `@csuchico.edu` email
   addresses.
 - Django-managed password hashing and built-in password validators.

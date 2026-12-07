@@ -1,7 +1,9 @@
 """Authenticated profile settings views."""
 
-from django.contrib.auth import update_session_auth_hash
+from django.contrib import messages
+from django.contrib.auth import get_user_model, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
+from django.db import IntegrityError, transaction
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -12,7 +14,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 from tracking.models import MissedSkillEpisode, ProfileReminderDigestDismissal, UserPreference
 from tracking.reminders import apply_reminder_preference_change, reconcile_missed_skills
 
-from .forms import ChangePasswordForm, ProfileSettingsForm
+from .forms import ChangePasswordForm, ProfileSettingsForm, SocialUsernameForm
 
 
 def _return_url(request: HttpRequest) -> str:
@@ -64,18 +66,52 @@ def settings(request: HttpRequest) -> HttpResponse:
         return redirect(return_url)
     if preference.reminders_enabled:
         reconcile_missed_skills(preference)
+    return _render_settings(
+        request,
+        form,
+        SocialUsernameForm(initial={"social_username": request.user.social_username}),
+    )
+
+
+def _render_settings(
+    request: HttpRequest, form: ProfileSettingsForm, username_form: SocialUsernameForm
+) -> HttpResponse:
     return render(
         request,
         "profiles/settings.html",
         {
             "form": form,
-            "return_url": return_url,
+            "username_form": username_form,
+            "return_url": _return_url(request),
             "missed_episodes": _visible_missed_episodes(
                 request.user,
-                preference.reminders_enabled,
+                form.instance.reminders_enabled,
             ),
         },
     )
+
+
+@login_required
+@require_POST
+def save_social_username(request: HttpRequest) -> HttpResponse:
+    """Set the signed-in member's social username independently of preferences."""
+    form = SocialUsernameForm(request.POST)
+    if form.is_valid():
+        try:
+            with transaction.atomic():
+                get_user_model().objects.filter(pk=request.user.pk).update(
+                    social_username=form.cleaned_data["social_username"],
+                )
+        except IntegrityError as error:
+            diagnostics = getattr(error.__cause__, "diag", None)
+            if getattr(diagnostics, "constraint_name", None) != "accounts_unique_social_username":
+                raise
+            form.add_error("social_username", "That username is already taken.")
+        else:
+            messages.success(request, "Social username saved.")
+            return redirect(_return_url(request))
+    preference = UserPreference.objects.filter(user=request.user).first()
+    return _render_settings(request, ProfileSettingsForm(instance=preference), form)
 
 
 @login_required
@@ -84,7 +120,8 @@ def change_password(request: HttpRequest) -> HttpResponse:
     """Allow the signed-in user to replace their password securely."""
     form = ChangePasswordForm(request.user, request.POST or None)
     if request.method == "POST" and form.is_valid():
-        user = form.save()
+        user = form.save(commit=False)
+        user.save(update_fields=["password"])
         update_session_auth_hash(request, user)
         return redirect("dashboard-preview")
     return render(request, "profiles/change_password.html", {"form": form})

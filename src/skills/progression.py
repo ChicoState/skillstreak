@@ -5,6 +5,7 @@ from datetime import UTC, date, datetime, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from django.db import transaction
+from django.db.models import Count
 from django.utils import timezone
 
 from tracking.models import DailyCompletion, UserSkill
@@ -122,11 +123,7 @@ def progression_for_selected_skill(user_skill: UserSkill) -> SkillProgression:
     return _skill_progression_for_count(completion_count)
 
 
-def progression_for_user(user) -> Progression:
-    """Derive progression from the account's completion history."""
-    owned_skill_completions = Completion.objects.filter(skill__owner=user).count()
-    selected_skill_completions = DailyCompletion.objects.filter(user_skill__user=user).count()
-    completion_count = owned_skill_completions + selected_skill_completions
+def _account_progression_for_count(completion_count: int) -> Progression:
     total_xp = completion_count * XP_PER_COMPLETION
     level = level_for_xp(total_xp)
     next_level = level + 1 if level < MAX_LEVEL else None
@@ -137,6 +134,33 @@ def progression_for_user(user) -> Progression:
         level_start_xp=level_threshold(level),
         next_level_xp=level_threshold(next_level) if next_level else None,
     )
+
+
+def progression_for_user(user) -> Progression:
+    """Derive progression from the account's completion history."""
+    owned_count = Completion.objects.filter(skill__owner=user).count()
+    selected_count = DailyCompletion.objects.filter(user_skill__user=user).count()
+    return _account_progression_for_count(owned_count + selected_count)
+
+
+def progression_for_users(user_ids: set[int]) -> dict[int, Progression]:
+    """Derive account progression in two grouped queries."""
+    owned_counts = dict(
+        Completion.objects.filter(skill__owner_id__in=user_ids)
+        .values_list("skill__owner_id")
+        .annotate(count=Count("pk"))
+    )
+    selected_counts = dict(
+        DailyCompletion.objects.filter(user_skill__user_id__in=user_ids)
+        .values_list("user_skill__user_id")
+        .annotate(count=Count("pk"))
+    )
+    return {
+        user_id: _account_progression_for_count(
+            owned_counts.get(user_id, 0) + selected_counts.get(user_id, 0)
+        )
+        for user_id in user_ids
+    }
 
 
 def _account_timezone(user) -> ZoneInfo:

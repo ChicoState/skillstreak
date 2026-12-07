@@ -1,0 +1,24 @@
+<aside class="sidebar" aria-label="Primary navigation">
+  <a class="brand" href="{% if active_view == 'social' %}{% url 'dashboard-preview' %}{% endif %}#skills" aria-label="SkillStreak dashboard"><span class="brand-mark" aria-hidden="true">S</span><span>SkillStreak</span></a>
+  <nav class="primary-nav">
+    <a class="nav-item{% if active_view == 'dashboard' %} active{% endif %}" href="{% url 'dashboard-preview' %}#skills"{% if active_view == 'dashboard' %} aria-current="page"{% endif %}><span aria-hidden="true">◌</span> Dashboard</a>
+    {% if active_view == "dashboard" %}
+      <div class="dashboard-skill-nav">
+        <div class="dashboard-skill-nav-heading"><span>Your skills</span><a href="{% url 'dashboard-preview' %}?view=library{% if selected_user_skill %}&amp;skill={{ selected_user_skill.id }}{% endif %}">Browse</a></div>
+        {% if active_skills %}
+          <ul class="dashboard-skill-list" aria-label="Selected skills">
+            {% for user_skill in active_skills %}
+              <li><a href="{% url 'dashboard-preview' %}?skill={{ user_skill.id }}#skills"{% if selected_card and selected_card.user_skill.id == user_skill.id %} class="selected" aria-current="page"{% endif %}>{% if user_skill.id in active_missed_skill_ids %}<span class="skill-nav-reminder" role="img" aria-label="Missed scheduled skill" title="Missed scheduled skill">!</span>{% endif %}{{ user_skill.skill.name }}</a></li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="dashboard-skill-empty">Add a skill to begin.</p>
+        {% endif %}
+      </div>
+    {% endif %}
+    <a class="nav-item{% if active_view == 'library' %} active{% endif %}" href="{% url 'dashboard-preview' %}?view=library{% if selected_user_skill %}&amp;skill={{ selected_user_skill.id }}{% endif %}"{% if active_view == 'library' %} aria-current="page"{% endif %}><span aria-hidden="true">⌕</span> Skill library</a>
+    <a class="nav-item" href="{% url 'cosmetics-shop' %}"><span aria-hidden="true">✦</span> Coin shop</a>
+    <a class="nav-item{% if active_view == 'social' %} active{% endif %}" href="{% url 'social:index' %}"{% if active_view == 'social' %} aria-current="page"{% endif %}><span aria-hidden="true">◎</span> Social</a>
+  </nav>
+  <p class="sidebar-footer">Your progress,<br>one day at a time.</p>
+</aside>

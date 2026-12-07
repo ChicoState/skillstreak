@@ -1,0 +1,84 @@
+.social-grid {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.social-panel {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: clamp(.9rem, 3vw, 1.4rem);
+}
+
+.social > .social-panel, .social-messages { margin-top: 1.5rem; }
+.social h2 { margin: 0 0 .65rem; font-size: 1.25rem; }
+.social-empty, .social-panel > p { color: var(--muted); line-height: 1.5; }
+.social-empty { margin: .65rem 0 0; font-size: .875rem; }
+.social-link-button { display: inline-flex; text-decoration: none; }
+
+.social-search { display: grid; gap: .5rem; }
+.social-search label { font-size: .875rem; font-weight: 700; }
+.social-search-controls { display: flex; gap: .5rem; }
+.social-search input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: .6rem;
+  background: var(--surface);
+  color: var(--ink);
+  padding: .65rem .75rem;
+}
+.social-search .errorlist { margin: 0; padding-left: 1.15rem; color: #762a2a; font-size: .875rem; }
+
+.social-list { display: grid; list-style: none; padding: 0; margin: 1rem 0 0; }
+.social-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  border-top: 1px solid var(--line);
+  padding: .65rem 0;
+  font-size: .875rem;
+}
+.social-list strong, .social-leaderboard th { overflow-wrap: anywhere; }
+.social-list li:last-child { padding-bottom: 0; }
+.social-list span, .social-leaderboard th span { color: var(--muted); }
+.social-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+.social-secondary-button {
+  border: 1px solid var(--line);
+  border-radius: .6rem;
+  background: var(--surface);
+  color: var(--moss-dark);
+  cursor: pointer;
+  padding: .45rem .6rem;
+  font-size: .8rem;
+  font-weight: 750;
+}
+.social-secondary-button:hover { border-color: var(--moss); background: var(--sage); }
+.social-inline-link { color: var(--moss-dark); font-weight: 700; }
+
+.social-leaderboard table {
+  width: 100%;
+  margin-top: .65rem;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: .875rem;
+}
+.social-leaderboard th, .social-leaderboard td {
+  border-bottom: 1px solid var(--line);
+  padding: .6rem .45rem;
+  font-variant-numeric: tabular-nums;
+}
+.social-leaderboard td:last-child { text-align: right; }
+.social-leaderboard tr:last-child td, .social-leaderboard tbody tr:last-child th { border-bottom: 0; }
+.social-leaderboard .social-viewer { background: var(--sidebar); }
+.social-leaderboard thead th { color: var(--muted); font-weight: 750; }
+
+@media (min-width: 54rem) {
+  .social-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .social-leaderboard { grid-column: 1 / -1; }
+}

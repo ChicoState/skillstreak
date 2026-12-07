@@ -16,6 +16,7 @@ INSTALLED_APPS = [
     "skills.apps.SkillsConfig",
     "dashboard.apps.DashboardConfig",
     "profiles.apps.ProfilesConfig",
+    "social",
     "tracking.apps.TrackingConfig",
     "django.contrib.auth",
     "django.contrib.contenttypes",

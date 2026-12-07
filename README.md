@@ -60,9 +60,11 @@ shop paid for with earned coins.
 
    The application listens at `http://localhost:8000` by default. Register an
    internal account, then use the dashboard to select or create skills.
-   Open **Coin shop** from the dashboard to buy and equip seeded titles and
-   dog-tag styles. Skill Freeze charges protect one missed scheduled date and
-   do not grant XP or coin rewards.
+   Open **Social** and choose a social username to find teammates, exchange
+   friend requests, and see how your level ranks among friends.
+   Open **Coin shop** from the dashboard to buy and equip titles and themes.
+   Skill Freeze charges protect one missed scheduled date without granting XP
+   or coin rewards.
 
 6. Run local checks inside the development container:
 

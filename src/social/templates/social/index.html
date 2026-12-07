@@ -1,0 +1,140 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Social · SkillStreak</title>
+    <link rel="stylesheet" href="{% static 'dashboard/styles.css' %}">
+    <link rel="stylesheet" href="{% static 'social/styles.css' %}">
+  </head>
+  <body data-theme="{{ active_theme }}">
+    <main class="preview">
+      <section class="dashboard" aria-labelledby="social-title">
+        {% include "dashboard/_sidebar.html" %}
+        <div class="dashboard-content social">
+          <header class="dashboard-header">
+            <h1 id="social-title">Social</h1>
+            {% url 'social:index' as social_url %}
+            {% include "dashboard/_profile_menu.html" with profile_return_url=social_url %}
+          </header>
+
+          {% if messages %}
+            <div class="social-messages" role="status">
+              {% for message in messages %}<p class="message {{ message.tags }}">{{ message }}</p>{% endfor %}
+            </div>
+          {% endif %}
+
+          {% if not user.social_username %}
+            <section class="social-panel" aria-labelledby="setup-title">
+              <h2 id="setup-title">Choose a social username</h2>
+              <p>Set a username to find teammates, exchange friend requests, and share your level with friends.</p>
+              <a class="library-button social-link-button" href="{% url 'profile-settings' %}?next={{ social_url|urlencode }}#social-username">Set username</a>
+            </section>
+          {% else %}
+            <div class="social-grid">
+              <section class="social-panel" aria-labelledby="search-title">
+                <h2 id="search-title">Find friends</h2>
+                <form class="social-search" method="get" action="{{ social_url }}">
+                  {{ search_form.q.label_tag }}
+                  <div class="social-search-controls">
+                    {{ search_form.q }}
+                    <button class="library-button" type="submit">Search</button>
+                  </div>
+                  {% if search_form.q.errors %}
+                    {{ search_form.q.errors }}
+                  {% else %}
+                    <p class="field-help">Enter the first 3 or more characters of a username.</p>
+                  {% endif %}
+                </form>
+                {% if results %}
+                  <ul class="social-list" aria-label="Username search results">
+                    {% for result in results %}
+                      <li>
+                        <strong>{{ result.username }}</strong>
+                        {% if result.state == 'friends' %}
+                          <span>Friends</span>
+                        {% elif result.state == 'sent' %}
+                          <span>Request sent</span>
+                        {% elif result.state == 'incoming' %}
+                          <a class="social-inline-link" href="#incoming-title">View request</a>
+                        {% else %}
+                          <form method="post" action="{% url 'social:send' result.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="q" value="{{ prefix }}">
+                            <button class="social-secondary-button" type="submit" aria-label="Add friend {{ result.username }}">Add friend</button>
+                          </form>
+                        {% endif %}
+                      </li>
+                    {% endfor %}
+                  </ul>
+                {% elif prefix %}
+                  <p class="social-empty">No usernames match your search.</p>
+                {% endif %}
+              </section>
+
+              <section class="social-panel" aria-labelledby="incoming-title">
+                <h2 id="incoming-title">Incoming friend requests</h2>
+                {% if incoming %}
+                  <ul class="social-list">
+                    {% for invitation in incoming %}
+                      <li>
+                        <strong>{{ invitation.sender_username }}</strong>
+                        <div class="social-actions">
+                          <form method="post" action="{% url 'social:accept' invitation.pk %}">
+                            {% csrf_token %}
+                            <button class="library-button" type="submit" aria-label="Accept request from {{ invitation.sender_username }}">Accept</button>
+                          </form>
+                          <form method="post" action="{% url 'social:decline' invitation.pk %}">
+                            {% csrf_token %}
+                            <button class="social-secondary-button" type="submit" aria-label="Decline request from {{ invitation.sender_username }}">Decline</button>
+                          </form>
+                        </div>
+                      </li>
+                    {% endfor %}
+                  </ul>
+                {% else %}
+                  <p class="social-empty">No incoming friend requests.</p>
+                {% endif %}
+              </section>
+
+              <section class="social-panel social-leaderboard" aria-labelledby="leaderboard-title">
+                <h2 id="leaderboard-title">Friends leaderboard</h2>
+                {% if leaderboard|length == 1 %}
+                  <p class="social-empty">Accepted friends will appear here.</p>
+                {% endif %}
+                <table aria-labelledby="leaderboard-title">
+                  <thead>
+                    <tr>
+                      <th scope="col">Rank</th>
+                      <th scope="col">Username</th>
+                      <th scope="col">Level</th>
+                      <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for row in leaderboard %}
+                      <tr{% if row.is_viewer %} class="social-viewer"{% endif %}>
+                        <td>{{ row.rank }}</td>
+                        <th scope="row">{{ row.username }}{% if row.is_viewer %} <span>(You)</span>{% endif %}</th>
+                        <td>{{ row.level }}</td>
+                        <td>
+                          {% if row.friendship_id %}
+                            <form method="post" action="{% url 'social:unfriend' row.friendship_id %}">
+                              {% csrf_token %}
+                              <button class="social-secondary-button" type="submit" aria-label="Unfriend {{ row.username }}">Unfriend</button>
+                            </form>
+                          {% endif %}
+                        </td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </section>
+            </div>
+          {% endif %}
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
