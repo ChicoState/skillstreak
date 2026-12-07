@@ -21,6 +21,7 @@ completions, derived XP/level progression, and the newer selected-skill tracker.
 - `tests/application/`, `tests/browser/`, `tests/infrastructure/`: Django, Chromium browser, and infrastructure tests.
 - `.github/workflows/`: `pr-checks.yml` and guarded `release.yml`.
 - `src/accounts/`: email-only internal team accounts and migrations.
+- `src/cosmetics/`: purchasable titles, dog-tag styles, and streak-freeze charges.
 - `src/dashboard/`: authenticated dashboard combining selected skills and account-owned progression.
 - `src/skills/`: owned skills, weekly schedules, completions, and XP/level rules.
 - `src/tracking/`: selected-skill tracking, schedules, reminders, and migrations.

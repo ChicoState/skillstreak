@@ -6,7 +6,7 @@ from django.db.models import Sum
 
 from skills.progression import progression_for_user
 
-from .models import CoinLedgerEntry, CoinReason
+from .models import CoinLedgerEntry, CoinReason, CoinSpend
 from .rewards import INDIVIDUAL_MILESTONES, LEVEL_UP_REWARD, OVERALL_MILESTONES
 from .streaks import milestone_occurrences, skill_streak
 
@@ -79,7 +79,9 @@ def spend_coins(
 
 def coin_balance(user) -> int:
     """Return the account's current balance derived from its ledger."""
-    return CoinLedgerEntry.objects.filter(user=user).aggregate(total=Sum("amount"))["total"] or 0
+    awards = CoinLedgerEntry.objects.filter(user=user).aggregate(total=Sum("amount"))["total"] or 0
+    spends = CoinSpend.objects.filter(user=user).aggregate(total=Sum("amount"))["total"] or 0
+    return awards - spends
 
 
 @transaction.atomic
@@ -102,7 +104,7 @@ def award_progression_rewards(user, user_skill=None, *, as_of=None) -> None:
     if user_skill is None:
         return
 
-    summary = skill_streak(user_skill, as_of=reward_date)
+    summary = skill_streak(user_skill, as_of=reward_date, include_freezes=False)
     for milestone, amount in INDIVIDUAL_MILESTONES.items():
         if summary.cycle_start is None or summary.current_occurrences < milestone_occurrences(
             user_skill, milestone, cycle_start=summary.cycle_start
@@ -126,12 +128,16 @@ def award_progression_rewards(user, user_skill=None, *, as_of=None) -> None:
     active_skills = list(UserSkill.objects.filter(user=user, is_active=True))
     current_overall_skill = max(
         active_skills,
-        key=lambda item: skill_streak(item, as_of=reward_date).current_occurrences,
+        key=lambda item: (
+            skill_streak(item, as_of=reward_date, include_freezes=False).current_occurrences
+        ),
         default=None,
     )
     if current_overall_skill is None:
         return
-    current_overall_summary = skill_streak(current_overall_skill, as_of=reward_date)
+    current_overall_summary = skill_streak(
+        current_overall_skill, as_of=reward_date, include_freezes=False
+    )
     current_overall = current_overall_summary.current_occurrences
     if current_overall_summary.cycle_start is None:
         return

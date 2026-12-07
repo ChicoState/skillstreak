@@ -17,6 +17,7 @@
       </div>
     {% endif %}
     <a class="nav-item{% if active_view == 'library' %} active{% endif %}" href="{% url 'dashboard-preview' %}?view=library{% if selected_user_skill %}&amp;skill={{ selected_user_skill.id }}{% endif %}"{% if active_view == 'library' %} aria-current="page"{% endif %}><span aria-hidden="true">⌕</span> Skill library</a>
+    <a class="nav-item" href="{% url 'cosmetics-shop' %}"><span aria-hidden="true">✦</span> Coin shop</a>
     <a class="nav-item{% if active_view == 'social' %} active{% endif %}" href="{% url 'social:index' %}"{% if active_view == 'social' %} aria-current="page"{% endif %}><span aria-hidden="true">◎</span> Social</a>
   </nav>
   <p class="sidebar-footer">Your progress,<br>one day at a time.</p>

@@ -12,7 +12,6 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST, require_safe
 
 from skills.progression import progression_for_users
-from tracking.models import UserPreference
 
 from .forms import UsernameSearchForm
 from .models import Friendship
@@ -88,11 +87,7 @@ def _search_results(prefix: str, viewer_id: int, friendships: list[Friendship]) 
 @require_safe
 def index(request: HttpRequest) -> HttpResponse:
     user = request.user
-    theme = (
-        UserPreference.objects.filter(user=user).values_list("theme", flat=True).first()
-        or UserPreference.Theme.GREEN
-    )
-    context = {"active_view": "social", "theme": theme}
+    context = {"active_view": "social"}
     if user.social_username:
         friendships = list(
             _visible_friendships(user.pk)

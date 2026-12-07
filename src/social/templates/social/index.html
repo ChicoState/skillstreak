@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="{% static 'dashboard/styles.css' %}">
     <link rel="stylesheet" href="{% static 'social/styles.css' %}">
   </head>
-  <body data-theme="{{ theme }}">
+  <body data-theme="{{ active_theme }}">
     <main class="preview">
       <section class="dashboard" aria-labelledby="social-title">
         {% include "dashboard/_sidebar.html" %}

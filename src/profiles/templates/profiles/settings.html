@@ -7,7 +7,7 @@
     <title>Profile &amp; settings · SkillStreak</title>
     <link rel="stylesheet" href="{% static 'dashboard/styles.css' %}">
   </head>
-  <body data-theme="{{ form.instance.theme }}">
+  <body data-theme="{{ active_theme }}">
     <main class="preview">
       <section class="login-panel" aria-labelledby="profile-settings-title">
         <a class="brand" href="{% url 'dashboard-preview' %}"><span class="brand-mark" aria-hidden="true">S</span><span>SkillStreak</span></a>
