@@ -3,7 +3,8 @@
 SkillStreak is a multi-account Django web application with PostgreSQL. The
 current local product slice provides internal `@csuchico.edu` account
 registration/sign-in, private scheduled skills, selected system skills,
-completion tracking, reminders, and dashboard progression.
+completion tracking, reminders, dashboard progression, and an in-app cosmetic
+shop paid for with earned coins.
 
 ## Repository map
 
@@ -17,6 +18,7 @@ completion tracking, reminders, and dashboard progression.
 | `docs/specs/`, `docs/plans/`, `docs/decisions/` | Reviewed product scope and decisions | Current |
 | `src/skills/` | Account-owned scheduled skills and XP/level progression | Implemented |
 | `src/tracking/` | Selected skills, schedules, reminders, and completion tracking | Implemented |
+| `src/cosmetics/` | Coin shop catalog, ownership, equipped cosmetics, and skill freezes | Implemented |
 | `src/profiles/` | Profile and reminder preferences | Implemented |
 
 ## Getting started
@@ -58,6 +60,9 @@ completion tracking, reminders, and dashboard progression.
 
    The application listens at `http://localhost:8000` by default. Register an
    internal account, then use the dashboard to select or create skills.
+   Open **Coin shop** from the dashboard to buy and equip seeded titles and
+   dog-tag styles. Skill Freeze charges protect one missed scheduled date and
+   do not grant XP or coin rewards.
 
 6. Run local checks inside the development container:
 

@@ -21,9 +21,9 @@ WORKDIR /app
 
 COPY requirements.txt ./
 RUN apt-get update \
-    && apt-get install --yes --no-install-recommends libatomic1 \
-    && rm -rf /var/lib/apt/lists/*
-RUN python -m pip install --requirement requirements.txt \
+    && apt-get install --yes --no-install-recommends libatomic1 passwd \
+    && rm -rf /var/lib/apt/lists/* \
+    && python -m pip install --requirement requirements.txt \
     && python -m playwright install --with-deps chromium \
     && groupadd --gid 10001 app \
     && useradd --uid 10001 --gid app --create-home app
@@ -41,7 +41,7 @@ WORKDIR /app
 RUN python -m pip install --no-cache-dir "pip==26.2.2" \
     && apt-get update \
     && apt-get upgrade --yes \
-    && apt-get install --yes --no-install-recommends libpq5 \
+    && apt-get install --yes --no-install-recommends libpq5 passwd \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --gid 10001 app \
     && useradd --uid 10001 --gid app --create-home app

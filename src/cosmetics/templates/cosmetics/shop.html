@@ -1,0 +1,52 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Coin shop · SkillStreak</title>
+    <link rel="stylesheet" href="{% static 'dashboard/styles.css' %}">
+  </head>
+  <body data-theme="{{ active_theme }}">
+    <main class="preview">
+      <section class="dashboard" aria-labelledby="shop-title">
+        <aside class="sidebar" aria-label="Primary navigation">
+          <a class="brand" href="{% url 'dashboard-preview' %}"><span class="brand-mark" aria-hidden="true">S</span><span>SkillStreak</span></a>
+          <nav class="primary-nav">
+            <a class="nav-item" href="{% url 'dashboard-preview' %}">◌ Dashboard</a>
+            <a class="nav-item active" href="{% url 'cosmetics-shop' %}" aria-current="page">✦ Coin shop</a>
+            <a class="nav-item" href="{% url 'profile-settings' %}">Profile &amp; settings</a>
+          </nav>
+        </aside>
+        <div class="dashboard-content">
+          <header class="dashboard-header">
+            <div><p class="eyebrow">Spend your progress</p><h1 id="shop-title">Coin shop</h1></div>
+            <p class="shop-balance"><span class="detail-label">Coins</span><strong>{{ coin_balance }}</strong></p>
+          </header>
+          {% if messages %}<div class="shop-messages" aria-live="polite">{% for message in messages %}<p class="{{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+          <p class="login-copy">Customize your identity and protect one missed scheduled check-in when you need it.</p>
+          {% for category in categories %}
+            <section class="shop-category" aria-labelledby="shop-category-{{ forloop.counter }}">
+              <div class="shop-category-heading"><div><p class="eyebrow">Coin shop</p><h2 id="shop-category-{{ forloop.counter }}">{{ category.title }}</h2></div><p>{{ category.description }}</p></div>
+              <div class="shop-grid" aria-label="{{ category.title }} items">
+                {% for entry in category.items %}
+                  <article class="shop-card{% if entry.selected %} selected{% endif %}">
+                    <p class="eyebrow">{{ entry.item.get_kind_display }}</p>
+                    <h2>{{ entry.item.display_name }}</h2>
+                    {% if entry.item.kind == "SKILL_FREEZE" %}<p class="shop-description">Protect one missed scheduled date. No XP or coin rewards are granted.</p>{% elif entry.item.kind == "THEME" %}<p class="shop-description">A curated color theme for every signed-in page.</p>{% else %}<p class="shop-description">A predefined cosmetic for your signed-in identity.</p>{% endif %}
+                    <p class="shop-price">{{ entry.item.price }} coins</p>
+                    {% if entry.item.kind == "SKILL_FREEZE" and entry.owned %}<p class="shop-owned">{{ entry.ownership.quantity }} charge{{ entry.ownership.quantity|pluralize }} owned</p>{% endif %}
+                    {% if entry.selected %}<p class="shop-owned" role="status">Equipped</p><form method="post" action="{% url 'cosmetics-unequip' entry.slot %}">{% csrf_token %}<button class="text-button" type="submit">Unequip</button></form>
+                    {% elif entry.owned and entry.item.kind != "SKILL_FREEZE" %}<form method="post" action="{% url 'cosmetics-equip' entry.item.id entry.slot %}">{% csrf_token %}<button class="primary-button" type="submit">Equip</button></form>
+                    {% elif entry.item.is_available %}<form method="post" action="{% url 'cosmetics-purchase' entry.item.identifier %}">{% csrf_token %}<input type="hidden" name="purchase_key" value="{{ entry.purchase_token }}"><button class="primary-button" type="submit">Buy for {{ entry.item.price }} coins</button></form>
+                    {% else %}<p class="shop-owned">Unavailable</p>{% endif %}
+                  </article>
+                {% endfor %}
+              </div>
+            </section>
+          {% endfor %}
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
