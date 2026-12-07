@@ -25,6 +25,7 @@ completions, derived XP/level progression, and the newer selected-skill tracker.
 - `src/skills/`: owned skills, weekly schedules, completions, and XP/level rules.
 - `src/tracking/`: selected-skill tracking, schedules, reminders, and migrations.
 - `src/profiles/`: profile settings and reminder preferences.
+- `src/social/`: username discovery, friend requests, and the friends leaderboard.
 - `docs/specs/`, `docs/plans/`, `docs/decisions/`: reviewed product scope and decisions.
 
 There is no public API. Production account behavior and deployment remain out

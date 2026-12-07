@@ -26,6 +26,14 @@ def normalize_email(email: str) -> str:
     return email.strip().casefold()
 
 
+def normalize_social_username(value: str | None) -> str | None:
+    """Canonicalize a social username without converting non-ASCII characters."""
+    if value is None:
+        return None
+    value = value.strip()
+    return (value.lower() if value.isascii() else value) or None
+
+
 def is_team_email(email: str) -> bool:
     """Return whether an email belongs to the approved project-team domain."""
     local_part, separator, domain = normalize_email(email).rpartition("@")
@@ -70,6 +78,7 @@ class User(AbstractUser):
 
     username = None
     email = models.EmailField("email address", unique=True)
+    social_username = models.CharField(max_length=24, blank=True, null=True)
     timezone = models.CharField(
         blank=True,
         max_length=64,
@@ -82,12 +91,25 @@ class User(AbstractUser):
 
     objects = UserManager()
 
+    class Meta(AbstractUser.Meta):
+        constraints = [
+            models.UniqueConstraint(
+                fields=["social_username"], name="accounts_unique_social_username"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(social_username__regex=r"^[a-z0-9_]{3,24}$"),
+                name="accounts_canonical_social_username",
+            ),
+        ]
+
     def clean(self) -> None:
         super().clean()
         self.email = normalize_email(self.email)
+        self.social_username = normalize_social_username(self.social_username)
         if not is_team_email(self.email):
             raise ValidationError({"email": "Use your @csuchico.edu email address."})
 
     def save(self, *args, **kwargs) -> None:
         self.email = normalize_email(self.email)
+        self.social_username = normalize_social_username(self.social_username)
         super().save(*args, **kwargs)

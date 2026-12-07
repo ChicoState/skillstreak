@@ -23,7 +23,16 @@
           <form method="post" action="{% url 'dismiss-profile-reminder-digest' %}">{% csrf_token %}<button class="text-button" type="submit">Dismiss reminder</button></form>
         </section>
         {% endif %}
-        <form class="preview-form" method="post">
+        <form class="preview-form" id="social-username" method="post" action="{% url 'profile-social-username' %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ return_url }}">
+          <label for="{{ username_form.social_username.id_for_label }}">Social username</label>
+          {{ username_form.social_username }}
+          {{ username_form.social_username.errors }}
+          <p class="field-help">Use 3–24 letters, numbers, or underscores. Signed-in members can find you by this name.</p>
+          <button class="primary-button" type="submit">Save username</button>
+        </form>
+        <form class="preview-form" method="post" action="{% url 'profile-settings' %}">
           {% csrf_token %}
           <input type="hidden" name="next" value="{{ return_url }}">
           <label for="{{ form.timezone.id_for_label }}">Timezone</label>

@@ -96,6 +96,8 @@ must never use user-supplied ownership identifiers.
 - Authenticated profile/settings route, view, form, template, navigation, and
   authorization tests.
 - Read-only display of the current user's email address.
+- Separate controls to choose or rename the username used for Social discovery
+  and friendships.
 - Persisted IANA timezone selection.
 - Persisted reminder on/off preference and a persisted Green, Blue, or Purple
   color-palette choice.
@@ -109,8 +111,8 @@ must never use user-supplied ownership identifiers.
 - Email, push, or SMS delivery.
 - Reminder delivery choices, reminder time, reminder content, or escalation.
 - Editing email or password reset/recovery.
-- Skill scheduling, skill creation/search, social features, and account
-  profile fields such as names or avatars.
+- Skill scheduling, skill creation/search, and account profile fields such as
+  names or avatars. Friend requests and the leaderboard live on the Social tab.
 
 ## Commands
 

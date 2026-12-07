@@ -58,6 +58,8 @@ completion tracking, reminders, and dashboard progression.
 
    The application listens at `http://localhost:8000` by default. Register an
    internal account, then use the dashboard to select or create skills.
+   Open **Social** and choose a social username to find teammates, exchange
+   friend requests, and see how your level ranks among friends.
 
 6. Run local checks inside the development container:
 

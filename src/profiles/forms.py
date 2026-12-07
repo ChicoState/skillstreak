@@ -29,6 +29,22 @@ class ProfileSettingsForm(forms.ModelForm):
         return self.cleaned_data["theme"] or self.instance.theme
 
 
+class SocialUsernameForm(forms.Form):
+    """Validate the name shown to other members."""
+
+    social_username = forms.RegexField(
+        regex=r"\A[A-Za-z0-9_]{3,24}\Z",
+        label="Social username",
+        max_length=24,
+        strip=True,
+        error_messages={"invalid": "Use 3–24 letters, numbers, or underscores."},
+        widget=forms.TextInput(attrs={"autocomplete": "off", "autocapitalize": "none"}),
+    )
+
+    def clean_social_username(self) -> str:
+        return self.cleaned_data["social_username"].lower()
+
+
 class ChangePasswordForm(PasswordChangeForm):
     """Validate a signed-in user's current and new passwords."""
 

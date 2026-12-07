@@ -54,12 +54,14 @@ next level.
   scheduled completion on the current or previous seven local calendar days.
 - Replace static sample skill/progress figures with only the signed-in
   account's records and calculated XP/level display.
+- Share the current account level with accepted friends in the Social
+  leaderboard. XP totals and individual skills and completions stay private.
 - Use Django forms, server-rendered HTML, POST requests with CSRF protection,
   and PostgreSQL-backed Django migrations.
 
 ## Out of Scope
 
-- Sharing skills or progress, public profiles, social features, notifications,
+- Sharing skills, sharing XP totals, public profiles, notifications,
   goals beyond selected weekdays, custom XP values, badges, achievements,
   APIs, imports/exports, or calendar integrations.
 - Password, session, email-domain, or account-registration changes.
